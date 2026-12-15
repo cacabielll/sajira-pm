@@ -21,6 +21,7 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       scaffoldBackgroundColor: AppColors.background,
+      fontFamily: GoogleFonts.leagueSpartan().fontFamily,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.primary,
         primary: AppColors.primary,
@@ -28,7 +29,8 @@ class AppTheme {
         surface: AppColors.surface,
         error: AppColors.error,
       ),
-      textTheme: GoogleFonts.leagueSpartanTextTheme().apply(
+      textTheme: ThemeData.light().textTheme.apply(
+        fontFamily: GoogleFonts.leagueSpartan().fontFamily,
         bodyColor: AppColors.textPrimary,
         displayColor: AppColors.textPrimary,
       ),
