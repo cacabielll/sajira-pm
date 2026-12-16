@@ -3,8 +3,15 @@ import 'package:sajira/widget/dashboard_sections.dart';
 
 import '../theme/app_theme.dart';
 
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
+
+  @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  String _kataKunci = '';
 
   @override
   Widget build(BuildContext context) {
@@ -13,7 +20,10 @@ class DashboardScreen extends StatelessWidget {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            const DashboardHeader(),
+            // 1. Terima teks ketikan Search dari Header
+            DashboardHeader(
+              onSearch: (nilai) => setState(() => _kataKunci = nilai),
+            ),
             Container(
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(20, 22, 20, 32),
@@ -21,16 +31,17 @@ class DashboardScreen extends StatelessWidget {
                 color: AppColors.background,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
               ),
-              child: const Column(
+              child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  StreakTrackerRow(),
-                  SizedBox(height: 22),
-                  PembelianTerakhirSection(),
-                  SizedBox(height: 20),
-                  BannerJiraCard(),
-                  SizedBox(height: 22),
-                  RekomendasiGridSection(),
+                  const StreakTrackerRow(),
+                  const SizedBox(height: 22),
+                  const PembelianTerakhirSection(),
+                  const SizedBox(height: 20),
+                  const BannerJiraCard(),
+                  const SizedBox(height: 22),
+                  // 2. Kirim kata kunci ke Grid Rekomendasi
+                  RekomendasiGridSection(kataKunci: _kataKunci),
                 ],
               ),
             ),

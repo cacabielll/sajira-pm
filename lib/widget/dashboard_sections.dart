@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../screens/detail_menu.dart';
 import 'jira_chat.dart';
 
-// Pembantu gaya kartu & label harga agar tidak ditulis berulang
 BoxDecoration _cardDecor([double radius = 16]) => BoxDecoration(
   color: Colors.white,
   borderRadius: BorderRadius.circular(radius),
@@ -32,9 +32,10 @@ Widget _badgeHarga(String harga, {double fontSize = 11}) => Positioned(
   ),
 );
 
-// 1. HEADER GRADASI + SEARCH BAR
+// 1. HEADER GRADASI + SEARCH BAR AKTIF
 class DashboardHeader extends StatelessWidget {
-  const DashboardHeader({super.key});
+  final ValueChanged<String> onSearch;
+  const DashboardHeader({super.key, required this.onSearch});
 
   @override
   Widget build(BuildContext context) {
@@ -65,19 +66,20 @@ class DashboardHeader extends StatelessWidget {
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(24),
                   ),
-                  child: const Row(
+                  child: Row(
                     children: [
                       Expanded(
                         child: TextField(
-                          decoration: InputDecoration(
-                            hintText: 'Search',
+                          onChanged: onSearch,
+                          decoration: const InputDecoration(
+                            hintText: 'Cari menu (misal: Ayam, Mie...)',
                             filled: false,
                             border: InputBorder.none,
                             isDense: true,
                           ),
                         ),
                       ),
-                      CircleAvatar(
+                      const CircleAvatar(
                         radius: 14,
                         backgroundColor: AppColors.primary,
                         child: Icon(Icons.tune, color: Colors.white, size: 16),
@@ -350,106 +352,193 @@ class _BannerJiraCardState extends State<BannerJiraCard> {
   }
 }
 
-// 5. GRID REKOMENDASI
+// 5. GRID REKOMENDASI DENGAN FILTER PENCARIAN
 class RekomendasiGridSection extends StatefulWidget {
-  const RekomendasiGridSection({super.key});
+  final String kataKunci;
+  const RekomendasiGridSection({super.key, this.kataKunci = ''});
+
   @override
   State<RekomendasiGridSection> createState() => _RekomendasiGridSectionState();
 }
 
 class _RekomendasiGridSectionState extends State<RekomendasiGridSection> {
-  final _fav = [false, false, false, false];
-  final _imgs = const [
-    'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=500',
-    'https://images.unsplash.com/photo-1613478223719-2ab802602423?w=500',
-    'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=500',
-    'https://images.unsplash.com/photo-1562967914-608f82629710?w=500',
+  final List _menu = [
+    {
+      'nama': 'Mie Goreng Spesial',
+      'kantin': 'Kantin Bu Siti',
+      'harga': 'Rp10.000',
+      'isFav': false,
+      'img':
+          'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=500',
+    },
+    {
+      'nama': 'Es Jeruk Peras',
+      'kantin': 'Kedai Jus Kampus',
+      'harga': 'Rp10.000',
+      'isFav': false,
+      'img':
+          'https://images.unsplash.com/photo-1613478223719-2ab802602423?w=500',
+    },
+    {
+      'nama': 'Nasi Ayam Geprek',
+      'kantin': 'Warung Pak Budi',
+      'harga': 'Rp10.000',
+      'isFav': false,
+      'img':
+          'https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?w=500',
+    },
+    {
+      'nama': 'Paket Ayam Kremes',
+      'kantin': 'Dapur Nusantara',
+      'harga': 'Rp10.000',
+      'isFav': false,
+      'img': 'https://images.unsplash.com/photo-1562967914-608f82629710?w=500',
+    },
   ];
 
   @override
   Widget build(BuildContext context) {
+    final hasilFilter = _menu
+        .where(
+          (item) => item['nama'].toString().toLowerCase().contains(
+            widget.kataKunci.toLowerCase(),
+          ),
+        )
+        .toList();
+
     return Column(
       children: [
         const _SectionHeader(judul: 'Rekomendasi'),
         const SizedBox(height: 12),
-        GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          itemCount: _imgs.length,
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: 14,
-            mainAxisSpacing: 14,
-            childAspectRatio: 1.05,
-          ),
-          itemBuilder: (context, i) => Container(
-            clipBehavior: Clip.antiAlias,
-            decoration: _cardDecor(18),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Image.network(
-                  _imgs[i],
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const Icon(
-                    Icons.restaurant,
-                    size: 40,
-                    color: AppColors.primary,
+        if (hasilFilter.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 24),
+            child: Text(
+              'Menu tidak ditemukan',
+              style: TextStyle(color: AppColors.textSecondary),
+            ),
+          )
+        else
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: hasilFilter.length,
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 14,
+              mainAxisSpacing: 14,
+              childAspectRatio: 1.05,
+            ),
+            itemBuilder: (context, i) {
+              final item = hasilFilter[i];
+              final isFav = item['isFav'] as bool;
+              return GestureDetector(
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => DetailMenuScreen(
+                      nama: item['nama'] as String,
+                      harga: item['harga'] as String,
+                      img: item['img'] as String,
+                      kantin: item['kantin'] as String,
+                    ),
                   ),
                 ),
-                Positioned(
-                  top: 8,
-                  left: 8,
-                  child: Row(
+                child: Container(
+                  clipBehavior: Clip.antiAlias,
+                  decoration: _cardDecor(18),
+                  child: Stack(
+                    fit: StackFit.expand,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 7,
-                          vertical: 3,
+                      Image.network(
+                        item['img'] as String,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => const Icon(
+                          Icons.restaurant,
+                          size: 40,
+                          color: AppColors.primary,
                         ),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Row(
+                      ),
+                      Positioned(
+                        top: 8,
+                        left: 8,
+                        child: Row(
                           children: [
-                            Text(
-                              '5.0',
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.bold,
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: const Row(
+                                children: [
+                                  Text(
+                                    '5.0',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  SizedBox(width: 2),
+                                  Icon(
+                                    Icons.star,
+                                    color: AppColors.secondary,
+                                    size: 13,
+                                  ),
+                                ],
                               ),
                             ),
-                            SizedBox(width: 2),
-                            Icon(
-                              Icons.star,
-                              color: AppColors.secondary,
-                              size: 13,
+                            const SizedBox(width: 6),
+                            GestureDetector(
+                              onTap: () =>
+                                  setState(() => item['isFav'] = !isFav),
+                              child: CircleAvatar(
+                                radius: 11,
+                                backgroundColor: Colors.white,
+                                child: Icon(
+                                  isFav
+                                      ? Icons.favorite
+                                      : Icons.favorite_border,
+                                  size: 13,
+                                  color: AppColors.primary,
+                                ),
+                              ),
                             ),
                           ],
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      GestureDetector(
-                        onTap: () => setState(() => _fav[i] = !_fav[i]),
-                        child: CircleAvatar(
-                          radius: 11,
-                          backgroundColor: Colors.white,
-                          child: Icon(
-                            _fav[i] ? Icons.favorite : Icons.favorite_border,
-                            size: 13,
-                            color: AppColors.primary,
+                      Positioned(
+                        left: 8,
+                        bottom: 32,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.black54,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            item['nama'] as String,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                       ),
+                      _badgeHarga(item['harga'] as String, fontSize: 12),
                     ],
                   ),
                 ),
-                _badgeHarga('Rp10.000', fontSize: 12),
-              ],
-            ),
+              );
+            },
           ),
-        ),
       ],
     );
   }
