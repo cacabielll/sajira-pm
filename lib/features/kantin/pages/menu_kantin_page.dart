@@ -31,7 +31,7 @@ class MenuKantinPage extends StatefulWidget {
 }
 
 class _MenuKantinPageState extends State<MenuKantinPage> {
-  static const _cokelat = Color(0xFF4A1E10);
+    static const _cokelat = KantinColors.cokelat;
 
   KategoriMenuKantin _tabAktif = KategoriMenuKantin.utama;
   final Set<String> _favorit = {}; // id menu yang di-love
@@ -180,7 +180,7 @@ class _MenuKantinPageState extends State<MenuKantinPage> {
               width: 52,
               height: 62,
               decoration: BoxDecoration(
-                color: aktif ? KantinColors.kuning : const Color(0xFFFBEFD0),
+                color: aktif ? KantinColors.kuning : KantinColors.peach,
                 borderRadius: BorderRadius.circular(26),
               ),
               child: Icon(tab.icon, size: 30, color: KantinColors.oranye),
