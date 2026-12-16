@@ -17,7 +17,7 @@ class MenuCard extends StatelessWidget {
     this.onFavorit,
   });
 
-  static const _cokelat = Color(0xFF4A1E10);
+    static const _cokelat = KantinColors.cokelat;
 
   @override
   Widget build(BuildContext context) {

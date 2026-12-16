@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sajira/theme/app_theme.dart';
 
 import '../models/kantin.dart';
 import '../widgets/kantin_card.dart';
@@ -34,7 +35,7 @@ class _KantinListPageState extends State<KantinListPage> {
   void _bukaFilter() {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -71,7 +72,9 @@ class _KantinListPageState extends State<KantinListPage> {
       label: Text(label),
       selected: aktif,
       selectedColor: KantinColors.oranye,
-      labelStyle: TextStyle(color: aktif ? Colors.white : Colors.black87),
+      labelStyle: TextStyle(
+        color: aktif ? Colors.white : AppColors.textPrimary,
+      ),
       onSelected: (_) {
         setState(() => _filter = value);
         Navigator.pop(ctx);
@@ -170,7 +173,7 @@ class _KantinListPageState extends State<KantinListPage> {
       height: 28,
       padding: const EdgeInsets.only(left: 12, right: 3),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
@@ -180,10 +183,15 @@ class _KantinListPageState extends State<KantinListPage> {
               controller: _searchC,
               onChanged: (value) => setState(() => _query = value),
               style: const TextStyle(fontSize: 11),
+              // filled/border dimatikan supaya tidak ikut inputDecorationTheme
               decoration: const InputDecoration(
                 hintText: 'Search',
-                hintStyle: TextStyle(fontSize: 11, color: Colors.black45),
+                hintStyle:
+                    TextStyle(fontSize: 11, color: AppColors.textSecondary),
+                filled: false,
                 border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
                 isCollapsed: true,
               ),
             ),
@@ -210,7 +218,7 @@ class _KantinListPageState extends State<KantinListPage> {
       width: 28,
       height: 28,
       decoration: BoxDecoration(
-        color: const Color(0xFFFBEFD0),
+        color: KantinColors.peach,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Icon(icon, size: 17, color: KantinColors.oranye),

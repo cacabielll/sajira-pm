@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:sajira/theme/app_theme.dart';
 
 import '../models/kantin.dart';
 
+/// Alias ke warna tema tim, jadi file lain tidak perlu diubah banyak.
 class KantinColors {
-  static const kuning = Color(0xFFF6C84C);
-  static const oranye = Color(0xFFE8531F);
-  static const latar = Color(0xFFF7F7F7);
+  static const kuning = AppColors.secondary;
+  static const oranye = AppColors.primary;
+  static const latar = AppColors.background;
+  static const peach = AppColors.accentPeach;
+  static const cokelat = AppColors.textPrimary;
 }
 
 /// Kartu kantin: panel oranye di kiri (nama + jam), foto di kanan.
@@ -79,7 +83,7 @@ class KantinCard extends StatelessWidget {
                   child: Image.asset(
                     kantin.gambar,
                     fit: BoxFit.cover,
-                    // Placeholder kalau asset belum dimasukkan
+                    // Placeholder kalau foto belum dimasukkan
                     errorBuilder: (_, _, _) => Container(
                       color: Colors.black12,
                       child: const Icon(Icons.storefront,
