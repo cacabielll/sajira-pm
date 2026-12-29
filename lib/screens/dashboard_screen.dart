@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:sajira/widget/dashboard_sections.dart';
 
+import '../widgets/dashboard_sections.dart';
 import '../theme/app_theme.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -20,7 +20,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
       body: SingleChildScrollView(
         child: Column(
           children: [
-            // 1. Terima teks ketikan Search dari Header
             DashboardHeader(
               onSearch: (nilai) => setState(() => _kataKunci = nilai),
             ),
