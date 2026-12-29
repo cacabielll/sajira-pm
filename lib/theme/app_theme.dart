@@ -39,6 +39,11 @@ class AppTheme {
         surface: AppColors.surface,
         error: AppColors.error,
       ),
+      textTheme: ThemeData.light().textTheme.apply(
+        fontFamily: GoogleFonts.leagueSpartan().fontFamily,
+        bodyColor: AppColors.textPrimary,
+        displayColor: AppColors.textPrimary,
+      ),
       appBarTheme: AppBarTheme(
         backgroundColor: AppColors.secondary,
         foregroundColor: AppColors.textPrimary,
