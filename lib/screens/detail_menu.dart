@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import '../theme/app_theme.dart';
 
 class DetailMenuScreen extends StatefulWidget {
@@ -196,7 +195,7 @@ class _DetailMenuScreenState extends State<DetailMenuScreen> {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                              '$_jumlah ${widget.nama} (ambil $_jamAmbil) masuk keranjang!',
+                              '${_jumlah}x ${widget.nama} (ambil $_jamAmbil) masuk keranjang!'
                             ),
                           ),
                         );

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 
+// Fungsi pemanggil modal chat dari halaman mana saja
 void bukaChatJira(BuildContext context, [String pesanAwal = '']) {
   showModalBottomSheet(
     context: context,
@@ -28,7 +29,7 @@ class _JiraChatSheetState extends State<JiraChatSheet> {
     super.initState();
     _riwayatChat.add({
       'isUser': false,
-      'teks': 'Halo! Aku asisten kantinmu. Mau pesan makanan apa tanpa antre hari ini?',
+      'teks': 'Halo, mau pesan makanan apa hari ini?',
       'rekomendasi': null,
     });
 
@@ -40,7 +41,7 @@ class _JiraChatSheetState extends State<JiraChatSheet> {
       });
       _riwayatChat.add({
         'isUser': false,
-        'teks': 'Siap! Ini pilihan menu yang pas buat kamu pesan sekarang:',
+        'teks': 'Ini pilihan menu yang pas buat kamu pesan sekarang:',
         'rekomendasi': {
           'nama': 'Mie Goreng Spesial',
           'kantin': 'Kantin Bu Siti • Blok A',
@@ -66,7 +67,7 @@ class _JiraChatSheetState extends State<JiraChatSheet> {
       } else {
         _riwayatChat.add({
           'isUser': false,
-          'teks': 'Ini rekomendasi menu hemat buatmu, siap ambil tanpa antre:',
+          'teks': 'Ini rekomendasi menu buatmu, siap ambil tanpa antre:',
           'rekomendasi': {
             'nama': 'Nasi Ayam Geprek + Es Teh',
             'kantin': 'Kantin Bu Siti • Blok A',
@@ -97,6 +98,7 @@ class _JiraChatSheetState extends State<JiraChatSheet> {
       ),
       child: Column(
         children: [
+          // Header Modal
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
             decoration: const BoxDecoration(
@@ -148,6 +150,8 @@ class _JiraChatSheetState extends State<JiraChatSheet> {
               ],
             ),
           ),
+
+          // Daftar Gelembung Chat
           Expanded(
             child: ListView.builder(
               padding: const EdgeInsets.all(16),
@@ -201,6 +205,8 @@ class _JiraChatSheetState extends State<JiraChatSheet> {
               },
             ),
           ),
+
+          // Kotak Ketik Pesan
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
             child: Row(

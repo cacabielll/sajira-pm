@@ -72,10 +72,13 @@ class DashboardHeader extends StatelessWidget {
                         child: TextField(
                           onChanged: onSearch,
                           decoration: const InputDecoration(
-                            hintText: 'Cari menu (misal: Ayam, Mie...)',
+                            hintText: 'Cari menu (misal: Ayam, Nasi...)',
                             filled: false,
                             border: InputBorder.none,
+                            enabledBorder: InputBorder.none,
+                            focusedBorder: InputBorder.none,
                             isDense: true,
+                            contentPadding: EdgeInsets.zero,
                           ),
                         ),
                       ),
@@ -113,7 +116,7 @@ class DashboardHeader extends StatelessWidget {
             ),
           ),
           const Text(
-            'Saatnya Memulai Pagimu Dengan Sarapan!',
+            'Saatnya Memulai Harimu dengan Seporsi Kenikmatan!',
             style: TextStyle(fontSize: 13, color: Colors.white),
           ),
         ],
@@ -202,7 +205,7 @@ class PembelianTerakhirSection extends StatelessWidget {
         'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=400',
       ),
       (
-        'Nasi Campur',
+        'Nasi Rames',
         'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400',
       ),
       (
@@ -280,11 +283,13 @@ class _BannerJiraCardState extends State<BannerJiraCard> {
             Expanded(
               flex: 3,
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text(
-                    'Sekarang pesananmu\nbisa dibantu oleh Jira!',
-                    textAlign: TextAlign.center,
+                    'Sekarang pesananmu bisa dibantu oleh Jira!',
+                    textAlign: TextAlign.left,
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 15,
@@ -292,6 +297,7 @@ class _BannerJiraCardState extends State<BannerJiraCard> {
                       height: 1.2,
                     ),
                   ),
+                  const SizedBox(height: 20),
                   Container(
                     height: 36,
                     padding: const EdgeInsets.only(left: 14, right: 6),
@@ -313,7 +319,10 @@ class _BannerJiraCardState extends State<BannerJiraCard> {
                               hintText: 'Ketik Disini',
                               filled: false,
                               border: InputBorder.none,
+                              enabledBorder: InputBorder.none,
+                              focusedBorder: InputBorder.none,
                               isDense: true,
+                              contentPadding: EdgeInsets.zero,
                             ),
                           ),
                         ),
@@ -337,10 +346,10 @@ class _BannerJiraCardState extends State<BannerJiraCard> {
               flex: 2,
               child: Image.asset(
                 'assets/images/maskot_rasa.png',
-                height: 112,
+                height: 88,
                 errorBuilder: (_, __, ___) => const Icon(
                   Icons.pets,
-                  size: 72,
+                  size: 60,
                   color: AppColors.secondary,
                 ),
               ),
