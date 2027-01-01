@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:sajira/theme/app_theme.dart';
 
+import '../../pesanan/models/keranjang.dart';
+import '../../pesanan/pages/keranjang_page.dart';
 import '../models/kantin.dart';
 import '../widgets/kantin_card.dart';
 import 'menu_kantin_page.dart';
@@ -89,6 +91,13 @@ class _KantinListPageState extends State<KantinListPage> {
     );
   }
 
+  void _bukaKeranjang() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const KeranjangPage()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final data = _hasil;
@@ -138,11 +147,15 @@ class _KantinListPageState extends State<KantinListPage> {
               children: [
                 Expanded(child: _buildSearchBar()),
                 const SizedBox(width: 14),
-                _iconBtn(Icons.shopping_cart_outlined),
+                _buildTombolKeranjang(),
                 const SizedBox(width: 6),
-                _iconBtn(Icons.favorite_border),
+                _iconBtn(Icons.favorite_border, () {
+                  // TODO: ke halaman favorit
+                }),
                 const SizedBox(width: 6),
-                _iconBtn(Icons.notifications_none),
+                _iconBtn(Icons.notifications_none, () {
+                  // TODO: ke halaman notifikasi
+                }),
               ],
             ),
             const SizedBox(height: 24),
@@ -213,15 +226,61 @@ class _KantinListPageState extends State<KantinListPage> {
     );
   }
 
-  Widget _iconBtn(IconData icon) {
-    return Container(
-      width: 28,
-      height: 28,
-      decoration: BoxDecoration(
-        color: KantinColors.peach,
-        borderRadius: BorderRadius.circular(8),
+  /// Ikon keranjang + badge jumlah porsi (otomatis update).
+  Widget _buildTombolKeranjang() {
+    return ListenableBuilder(
+      listenable: Keranjang.instance,
+      builder: (context, _) {
+        final jumlah = Keranjang.instance.jumlahItem;
+
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            _iconBtn(Icons.shopping_cart_outlined, _bukaKeranjang),
+            if (jumlah > 0)
+              Positioned(
+                top: -4,
+                right: -4,
+                child: IgnorePointer(
+                  child: Container(
+                    constraints:
+                        const BoxConstraints(minWidth: 14, minHeight: 14),
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: KantinColors.oranye,
+                      borderRadius: BorderRadius.circular(7),
+                      border: Border.all(color: KantinColors.kuning, width: 1),
+                    ),
+                    child: Text(
+                      jumlah > 99 ? '99+' : '$jumlah',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 8,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _iconBtn(IconData icon, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 28,
+        height: 28,
+        decoration: BoxDecoration(
+          color: KantinColors.peach,
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: Icon(icon, size: 17, color: KantinColors.oranye),
       ),
-      child: Icon(icon, size: 17, color: KantinColors.oranye),
     );
   }
 }
