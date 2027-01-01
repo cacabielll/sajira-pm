@@ -4,6 +4,7 @@ import '../models/kantin.dart';
 import '../models/menu_kantin.dart';
 import '../widgets/kantin_card.dart'; // untuk KantinColors
 import '../widgets/menu_card.dart';
+import 'detail_menu_page.dart';
 
 class _TabKategori {
   final String label;
@@ -31,7 +32,13 @@ class MenuKantinPage extends StatefulWidget {
 }
 
 class _MenuKantinPageState extends State<MenuKantinPage> {
-    static const _cokelat = KantinColors.cokelat;
+  static const _cokelat = KantinColors.cokelat;
+
+  // lebar maksimal isi halaman di layar lebar
+  static const double _lebarKonten = 1100;
+
+  // jarak antar tab (mengikuti Figma)
+  static const double _jarakTab = 11;
 
   KategoriMenuKantin _tabAktif = KategoriMenuKantin.utama;
   final Set<String> _favorit = {}; // id menu yang di-love
@@ -43,14 +50,37 @@ class _MenuKantinPageState extends State<MenuKantinPage> {
         .toList();
   }
 
-  void _toggleFavorit(String id) {
+  /// Jarak kiri-kanan: 35 di HP, makin besar di layar lebar.
+  double _sisi(double lebar) {
+    if (lebar <= _lebarKonten + 70) return 35;
+    return (lebar - _lebarKonten) / 2;
+  }
+
+  void _setFavorit(String id, bool value) {
     setState(() {
-      if (_favorit.contains(id)) {
-        _favorit.remove(id);
-      } else {
+      if (value) {
         _favorit.add(id);
+      } else {
+        _favorit.remove(id);
       }
     });
+  }
+
+  void _toggleFavorit(String id) {
+    _setFavorit(id, !_favorit.contains(id));
+  }
+
+  void _bukaDetail(MenuKantin menu) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => DetailMenuPage(
+          menu: menu,
+          isFavorit: _favorit.contains(menu.id),
+          onFavoritChanged: (value) => _setFavorit(menu.id, value),
+        ),
+      ),
+    );
   }
 
   @override
@@ -59,70 +89,101 @@ class _MenuKantinPageState extends State<MenuKantinPage> {
 
     return Scaffold(
       backgroundColor: KantinColors.kuning,
-      body: Column(
-        children: [
-          _buildHeader(context),
-          Expanded(
-            // pita oranye berisi tab, panel menu menyambung di bawahnya
-            child: Container(
-              width: double.infinity,
-              decoration: const BoxDecoration(
-                color: KantinColors.oranye,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(40)),
-              ),
-              child: Column(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(30, 10, 30, 0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        for (final tab in _daftarTab) _buildTab(tab),
-                      ],
-                    ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final lebar = constraints.maxWidth;
+          final sisi = _sisi(lebar);
+          final layarLebar = lebar > 560;
+
+          return Column(
+            children: [
+              _buildHeader(context, sisi),
+              Expanded(
+                // pita oranye berisi tab, panel menu menyambung di bawahnya
+                child: Container(
+                  width: double.infinity,
+                  decoration: const BoxDecoration(
+                    color: KantinColors.oranye,
+                    borderRadius:
+                        BorderRadius.vertical(top: Radius.circular(40)),
                   ),
-                  Expanded(
-                    child: Container(
-                      width: double.infinity,
-                      decoration: const BoxDecoration(
-                        color: KantinColors.latar,
-                        borderRadius:
-                            BorderRadius.only(topRight: Radius.circular(40)),
-                      ),
-                      child: data.isEmpty
-                          ? const Center(child: Text('Belum ada menu'))
-                          : ListView.builder(
-                              padding:
-                                  const EdgeInsets.fromLTRB(35, 22, 35, 68),
-                              itemCount: data.length,
-                              itemBuilder: (context, i) {
-                                final menu = data[i];
-                                return MenuCard(
-                                  menu: menu,
-                                  isFavorit: _favorit.contains(menu.id),
-                                  onFavorit: () => _toggleFavorit(menu.id),
-                                  onTap: () {
-                                    // TODO: ke halaman detail menu
-                                  },
-                                );
-                              },
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(30, 10, 30, 0),
+                        child: Center(
+                          // keempat tab berkumpul di tengah dengan jarak tetap,
+                          // dan mengecil otomatis kalau layar sangat sempit
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                for (var i = 0; i < _daftarTab.length; i++) ...[
+                                  if (i > 0) const SizedBox(width: _jarakTab),
+                                  _buildTab(_daftarTab[i]),
+                                ],
+                              ],
                             ),
-                    ),
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Container(
+                          width: double.infinity,
+                          decoration: BoxDecoration(
+                            color: KantinColors.latar,
+                            // di layar lebar tab ada di tengah, jadi
+                            // kedua sudut atas dibuat melengkung
+                            borderRadius: layarLebar
+                                ? const BorderRadius.vertical(
+                                    top: Radius.circular(40))
+                                : const BorderRadius.only(
+                                    topRight: Radius.circular(40)),
+                          ),
+                          child: data.isEmpty
+                              ? const Center(child: Text('Belum ada menu'))
+                              : GridView.builder(
+                                  padding:
+                                      EdgeInsets.fromLTRB(sisi, 22, sisi, 68),
+                                  itemCount: data.length,
+                                  // 1 kolom di HP, otomatis 2 kolom di layar lebar
+                                  // tinggi 184 = 137 foto + 14 + 1 garis + 32 jarak
+                                  gridDelegate:
+                                      const SliverGridDelegateWithMaxCrossAxisExtent(
+                                    maxCrossAxisExtent: 520,
+                                    mainAxisExtent: 184,
+                                    crossAxisSpacing: 32,
+                                    mainAxisSpacing: 0,
+                                  ),
+                                  itemBuilder: (context, i) {
+                                    final menu = data[i];
+                                    return MenuCard(
+                                      menu: menu,
+                                      isFavorit: _favorit.contains(menu.id),
+                                      onFavorit: () => _toggleFavorit(menu.id),
+                                      onTap: () => _bukaDetail(menu),
+                                    );
+                                  },
+                                ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }
 
-  Widget _buildHeader(BuildContext context) {
+  Widget _buildHeader(BuildContext context, double sisi) {
     return SafeArea(
       bottom: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(35, 40, 35, 52),
+        padding: EdgeInsets.fromLTRB(sisi, 40, sisi, 52),
         child: Row(
           children: [
             GestureDetector(
